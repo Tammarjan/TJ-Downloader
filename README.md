@@ -1,4 +1,8 @@
-# TJ Downloader (GALE QuickSave)
-Android 10+ ARM64. Share-to-Gallery downloader for videos you own or have permission to download. No root or Termux dependency. Default 1080p or lower, serial background queue, notifications, manual engine update. No DRM or login bypass.
+# TJ Kids Downloader V1 beta
+Experimental parent-operated LSPosed helper for the supplied YouTube Kids APK version. The observed candidate getVideoId() methods may return prefetched rather than active IDs; runtime tests required. Only public videos you have permission to save. No parental-control or protected-content bypass, cookies or tokens.
 
-Build via GitHub Actions; download APK artifact after successful build. Debug signing is for testing. Device testing remains required. Site changes or unavailable formats may prevent downloads. Source GPL-3.0-or-later: https://www.gnu.org/licenses/gpl-3.0.html. Upstream: https://github.com/yausername/youtubedl-android, https://github.com/yt-dlp/yt-dlp, https://ffmpeg.org. Preserve upstream notices and corresponding source obligations when distributing binaries.
+## Install
+Download APK from successful Actions run on kids-downloader-v1. Install, enable in LSPosed/Vector, scope only to YouTube Kids, and force-stop/reopen Kids.
+Clone or download this branch and run setup-termux.sh in Termux with Bash. Grant storage and RUN_COMMAND permission only to trusted apps. Device PIN required.
+Play a video in Kids, hold Volume Up approximately one second, confirm PIN, select candidate and quality, review actual public video title in Termux and confirm only if correct. If Termux does not open, tap its notification. If no candidates, inspect LSPosed logs for TJ Kids. Disable module if instability occurs.
+To undo, disable module, revoke its RUN_COMMAND permission, change allow-external-apps=false in ~/.termux/termux.properties, run termux-reload-settings and remove ~/.tj-kids.

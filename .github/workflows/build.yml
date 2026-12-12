@@ -1,8 +1,8 @@
-name: Build TJ Downloader APK
+name: Build Kids Downloader APK
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [kids-downloader-v1]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,21 +14,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Verify or install Android SDK
-        run: |
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          if [ ! -f "$SDK/platforms/android-35/android.jar" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
-            MANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
-            test -n "$MANAGER"
-            "$MANAGER" --sdk_root="$SDK" 'platforms;android-35' 'build-tools;35.0.0'
-          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '8.9'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: gradle --no-daemon :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk TJ-Downloader-v1.0-arm64.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: TJ-Downloader-v1.0-arm64
-          path: TJ-Downloader-v1.0-arm64.apk
+          name: TJ-Kids-Downloader-V1-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
