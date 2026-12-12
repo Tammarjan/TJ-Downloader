@@ -24,10 +24,12 @@ public final class DownloadActivity extends Activity {
  private void showUi(){
   LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.VERTICAL);v.setPadding(32,32,32,32);
   ScrollView scroll=new ScrollView(this);scroll.addView(v);setContentView(scroll);
-  TextView title=new TextView(this);title.setText("TJ Kids Downloader V3");title.setTextSize(24);v.addView(title);
+  TextView title=new TextView(this);title.setText("TJ Kids Downloader V4");title.setTextSize(24);v.addView(title);
   status=new TextView(this);status.setText(ids.length==0?"No automatic ID found. Enter the exact public video title and channel below.":"Recent ID candidates (may include prefetched videos). Verify the title in Termux before downloading.");v.addView(status);
   choice=new Spinner(this);ArrayAdapter<String> ca=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,ids);choice.setAdapter(ca);if(ids.length>0)v.addView(choice);
   searchTitle=new EditText(this);searchTitle.setSingleLine(true);searchTitle.setHint("Video title + channel (optional if ID found)");searchTitle.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(180)});v.addView(searchTitle);
+  String auto=getIntent().getStringExtra("candidate_title");
+  if(auto!=null&&!auto.trim().isEmpty()){searchTitle.setText(auto);status.setText("Possible playing title detected. Check it before downloading.");}
   quality=new Spinner(this);quality.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"360","480","720","1080"}));quality.setSelection(2);v.addView(quality);
   allowed=new CheckBox(this);allowed.setText("I have permission to download this public video.");v.addView(allowed);
   Button button=new Button(this);button.setText("Review title & download");v.addView(button);button.setOnClickListener(w->run());

@@ -7,9 +7,21 @@ if [[ "$id" == search ]]; then
   query="${3:-}"
   [[ -n "$query" && "${#query}" -le 180 ]] || exit 2
   echo 'Public search results (check title and channel):'
-  python -m yt_dlp --ignore-config --no-cookies --no-cookies-from-browser --flat-playlist --skip-download --print '%(id)s | %(title)s | %(channel)s' -- "ytsearch5:$query" || exit 1
-  read -r -p 'Type the matching 11-character video ID, or Enter to cancel: ' id
-  [[ -n "$id" ]] || exit 0
+  results=$(python -m yt_dlp --ignore-config --no-cookies --no-cookies-from-browser --flat-playlist --skip-download --print '%(id)s | %(title)s | %(channel)s' -- "ytsearch5:$query") || exit 1
+  matches=()
+  while IFS= read -r line; do
+    candidate="${line%% *}"
+    if [[ "$candidate" =~ ^[a-zA-Z0-9_-]{11}$ ]]; then
+      matches+=("$candidate")
+      printf '%s) %s\n' "${#matches[@]}" "${line#* | }"
+    fi
+    [[ "${#matches[@]}" -lt 5 ]] || break
+  done <<< "$results"
+  [[ "${#matches[@]}" -gt 0 ]] || { echo 'No public search results.'; exit 1; }
+  read -r -p 'Select matching video number (1-5), or Enter to cancel: ' pick
+  [[ -n "$pick" ]] || exit 0
+  [[ "$pick" =~ ^[1-5]$ ]] && (( pick <= ${#matches[@]} )) || { echo 'Invalid choice.'; exit 2; }
+  id="${matches[pick-1]}"
 fi
 [[ "$id" =~ ^[a-zA-Z0-9_-]{11}$ ]] || exit 2
 url="https://www.youtube.com/watch?v=$id"

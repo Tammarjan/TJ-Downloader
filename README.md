@@ -12,3 +12,6 @@ If the shortcut cannot find an ID, it now opens the authenticated title search h
 
 ## V3 Google Play compatibility beta
 Use `bash setup-play.sh` after pulling the branch. This installs a restricted public URL opener without granting RUN_COMMAND, and refuses to overwrite a different opener. It disables external RUN_COMMAND access. The helper uses Android's standard share intent to the installed Termux app. Confirm the public video in the terminal. No automatic ID detection fix is claimed; enter the exact title and channel if needed. Runtime verification required. If upgrading a differently signed debug APK fails, uninstall only TJ Kids Downloader and re-enable scope after installing the new APK, not Termux.
+
+## V4 beta
+Tries a currently playing active Android media-session title, then a single visible title in a video/player/watch title view. Ambiguous results are not filled. It does not read private tokens or bypass parental controls. Confirm the suggested title and permission as before. If no title is found, show the player title on screen and retry; manual input remains available. Public search results now use numeric selection. Update existing backend using `cd ~/tj-kids && git pull --ff-only && install -m 700 download.sh ~/.tj-kids/download.sh`. Device testing required.
