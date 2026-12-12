@@ -9,3 +9,6 @@ To undo, disable module, revoke its RUN_COMMAND permission, change allow-externa
 
 ## V2 beta
 If the shortcut cannot find an ID, it now opens the authenticated title search helper. Enter the title and channel from the video; select the matching public ID in Termux and confirm permission. This is a fallback, not verified automatic playback detection. Hook diagnostics log callback counts and result types only. Update an existing backend with `cd ~/tj-kids && git pull --ff-only && install -m 700 download.sh ~/.tj-kids/download.sh`. A new APK might need uninstall/reinstall if the debug signing key differs; enable scope again if necessary.
+
+## V3 Google Play compatibility beta
+Use `bash setup-play.sh` after pulling the branch. This installs a restricted public URL opener without granting RUN_COMMAND, and refuses to overwrite a different opener. It disables external RUN_COMMAND access. The helper uses Android's standard share intent to the installed Termux app. Confirm the public video in the terminal. No automatic ID detection fix is claimed; enter the exact title and channel if needed. Runtime verification required. If upgrading a differently signed debug APK fails, uninstall only TJ Kids Downloader and re-enable scope after installing the new APK, not Termux.

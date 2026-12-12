@@ -4,15 +4,12 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.*;
 import java.util.LinkedHashSet;
 
 public final class DownloadActivity extends Activity {
- private static final String PERM="com.termux.permission.RUN_COMMAND";
- private static final String HOME="/data/data/com.termux/files/home";
- private static final String BIN="/data/data/com.termux/files/usr/bin/bash";
  private String[] ids; private Spinner choice,quality; private EditText searchTitle; private CheckBox allowed; private TextView status; private boolean authenticated=false;
  @Override public void onCreate(Bundle b){super.onCreate(b);
   LinkedHashSet<String> valid=new LinkedHashSet<>(); String[] raw=getIntent().getStringArrayExtra("candidate_ids");
@@ -27,7 +24,7 @@ public final class DownloadActivity extends Activity {
  private void showUi(){
   LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.VERTICAL);v.setPadding(32,32,32,32);
   ScrollView scroll=new ScrollView(this);scroll.addView(v);setContentView(scroll);
-  TextView title=new TextView(this);title.setText("TJ Kids Downloader V2");title.setTextSize(24);v.addView(title);
+  TextView title=new TextView(this);title.setText("TJ Kids Downloader V3");title.setTextSize(24);v.addView(title);
   status=new TextView(this);status.setText(ids.length==0?"No automatic ID found. Enter the exact public video title and channel below.":"Recent ID candidates (may include prefetched videos). Verify the title in Termux before downloading.");v.addView(status);
   choice=new Spinner(this);ArrayAdapter<String> ca=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,ids);choice.setAdapter(ca);if(ids.length>0)v.addView(choice);
   searchTitle=new EditText(this);searchTitle.setSingleLine(true);searchTitle.setHint("Video title + channel (optional if ID found)");searchTitle.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(180)});v.addView(searchTitle);
@@ -39,15 +36,15 @@ public final class DownloadActivity extends Activity {
   if(!authenticated||!allowed.isChecked()){status.setText("Confirm permission first.");return;}
   String query=searchTitle.getText().toString().trim();
   if(query.isEmpty()&&choice.getSelectedItem()==null){status.setText("Enter the public video title and channel.");return;}
-  if(checkSelfPermission(PERM)!=PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{PERM},12);status.setText("Grant Termux Run Command permission, then press the button again.");return;}
   String id=query.isEmpty()?choice.getSelectedItem().toString():"search",q=quality.getSelectedItem().toString();
   if(!(id.equals("search")||id.matches("[A-Za-z0-9_-]{11}"))||!q.matches("360|480|720|1080"))return;
-  Intent i=new Intent("com.termux.RUN_COMMAND");i.setClassName("com.termux","com.termux.app.RunCommandService");
-  i.putExtra("com.termux.RUN_COMMAND_PATH",BIN);
-  i.putExtra("com.termux.RUN_COMMAND_ARGUMENTS",new String[]{HOME+"/.tj-kids/download.sh",id,q,query});
-  i.putExtra("com.termux.RUN_COMMAND_WORKDIR",HOME);
-  i.putExtra("com.termux.RUN_COMMAND_BACKGROUND",false);
-  i.putExtra("com.termux.RUN_COMMAND_SESSION_ACTION","0");
-  try{startService(i);status.setText("Request sent to Termux. Open its notification if necessary. Check the video title and confirm there.");}catch(Exception e){status.setText("Unable to start Termux. Check setup and permission.");}
+  Uri.Builder url=new Uri.Builder().scheme("https").authority("www.youtube.com");
+  if(id.equals("search")) url.path("/results").appendQueryParameter("search_query",query);
+  else url.path("/watch").appendQueryParameter("v",id);
+  url.appendQueryParameter("tj_quality",q);
+  Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage("com.termux");
+  i.putExtra(Intent.EXTRA_TEXT,url.build().toString());
+  try{startActivity(i);status.setText("Sent public URL to Termux. Review the result and confirm in Termux.");}
+  catch(Exception e){status.setText("Termux share receiver unavailable. Check your Termux installation.");}
  }
 }
