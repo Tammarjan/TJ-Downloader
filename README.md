@@ -6,3 +6,6 @@ Download APK from successful Actions run on kids-downloader-v1. Install, enable 
 Clone or download this branch and run setup-termux.sh in Termux with Bash. Grant storage and RUN_COMMAND permission only to trusted apps. Device PIN required.
 Play a video in Kids, hold Volume Up approximately one second, confirm PIN, select candidate and quality, review actual public video title in Termux and confirm only if correct. If Termux does not open, tap its notification. If no candidates, inspect LSPosed logs for TJ Kids. Disable module if instability occurs.
 To undo, disable module, revoke its RUN_COMMAND permission, change allow-external-apps=false in ~/.termux/termux.properties, run termux-reload-settings and remove ~/.tj-kids.
+
+## V2 beta
+If the shortcut cannot find an ID, it now opens the authenticated title search helper. Enter the title and channel from the video; select the matching public ID in Termux and confirm permission. This is a fallback, not verified automatic playback detection. Hook diagnostics log callback counts and result types only. Update an existing backend with `cd ~/tj-kids && git pull --ff-only && install -m 700 download.sh ~/.tj-kids/download.sh`. A new APK might need uninstall/reinstall if the debug signing key differs; enable scope again if necessary.

@@ -19,6 +19,7 @@ public final class KidsHook implements IXposedHookLoadPackage {
  private static final LinkedHashMap<String,Long> ids=new LinkedHashMap<>();
  private static long lastOpen=0;
  private static boolean consumed=false;
+ private static final java.util.concurrent.atomic.AtomicInteger calls=new java.util.concurrent.atomic.AtomicInteger();
  private static synchronized void remember(Object result) {
   if (!(result instanceof String)) return;
   String id=(String)result;
@@ -38,7 +39,7 @@ public final class KidsHook implements IXposedHookLoadPackage {
    try {
     Class<?> c=XposedHelpers.findClass(name,p.classLoader);
     int n=XposedBridge.hookAllMethods(c,"getVideoId",new XC_MethodHook(){
-     @Override protected void afterHookedMethod(MethodHookParam q){ if(!q.hasThrowable()) remember(q.getResult()); }
+     @Override protected void afterHookedMethod(MethodHookParam q){ int count=calls.incrementAndGet(); Object result=q.hasThrowable()?null:q.getResult(); if(count<=12) XposedBridge.log("TJ Kids V2: callback "+name+" result="+(result instanceof String?(((String)result).matches("[A-Za-z0-9_-]{11}")?"valid ID shape":"other string"):result==null?"null/exception":"other type")); if(!q.hasThrowable()) remember(result); }
     }).size();
     XposedBridge.log("TJ Kids: installed "+n+" ID hooks for "+name);
    } catch(Throwable e){ XposedBridge.log("TJ Kids: candidate hook not available: "+name); }
@@ -56,7 +57,7 @@ public final class KidsHook implements IXposedHookLoadPackage {
      q.setResult(true); consumed=true;
      long now=SystemClock.elapsedRealtime(); if(now-lastOpen<2500) return; lastOpen=now;
      String[] choices=recent();
-     if(choices.length==0){Toast.makeText(a,"TJ Kids: no video ID observed yet",Toast.LENGTH_SHORT).show();return;}
+     XposedBridge.log("TJ Kids V2: shortcut, callbacks="+calls.get()+", recent candidates="+choices.length);
      try {
       Intent i=new Intent().setClassName("com.tj.kidsdownloader","com.tj.kidsdownloader.DownloadActivity");
       i.putExtra("candidate_ids",choices); a.startActivity(i);

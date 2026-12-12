@@ -1,10 +1,18 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 id="${1:-}"; q="${2:-}"
-[[ "$id" =~ ^[a-zA-Z0-9_-]{11}$ ]] || exit 2
 [[ "$q" =~ ^(360|480|720|1080)$ ]] || exit 2
-url="https://www.youtube.com/watch?v=$id"
 args=(--ignore-config --no-playlist --no-cookies --no-cookies-from-browser)
+if [[ "$id" == search ]]; then
+  query="${3:-}"
+  [[ -n "$query" && "${#query}" -le 180 ]] || exit 2
+  echo 'Public search results (check title and channel):'
+  python -m yt_dlp --ignore-config --no-cookies --no-cookies-from-browser --flat-playlist --skip-download --print '%(id)s | %(title)s | %(channel)s' -- "ytsearch5:$query" || exit 1
+  read -r -p 'Type the matching 11-character video ID, or Enter to cancel: ' id
+  [[ -n "$id" ]] || exit 0
+fi
+[[ "$id" =~ ^[a-zA-Z0-9_-]{11}$ ]] || exit 2
+url="https://www.youtube.com/watch?v=$id"
 python -m yt_dlp "${args[@]}" --skip-download --print 'Title: %(title)s | Channel: %(channel)s' "$url" || { echo 'Public video unavailable.'; exit 1; }
 read -r -p 'Correct video and permission to download? [y/N] ' ok
 [[ "$ok" == y || "$ok" == Y ]] || exit 0
